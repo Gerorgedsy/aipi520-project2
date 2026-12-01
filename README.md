@@ -235,6 +235,12 @@ evaluate(val[TARGET], p_val, name="my model / val")
   models are scored the same way.
 - `models/example_baseline.py` is a runnable template:
   `python -m models.example_baseline`.
+- `models/random_forest.py` tunes a Random Forest classifier via chronological
+  `GridSearchCV` on `train` and scores `val` (`--eval-test` runs `test` once at
+  the end): `python -m models.random_forest`.
+- `models/compare_cv.py` compares all registered models on identical
+  chronological CV folds (`train` by default, or `train + val` with
+  `--include-val`): `python -m models.compare_cv`.
 
 **Rules that keep the comparison fair:** load data only through
 `load_splits()`; fit everything (preprocessing included) on `train`; tune on
@@ -257,8 +263,13 @@ src/
   audit_labels.py        print examples per label category
 models/
   example_baseline.py    template; add one file or folder per teammate
+  random_forest.py       GridSearchCV-tuned Random Forest model
+  compare_cv.py          shared chronological CV comparison across models
+  utils.py               shared validation, CV splitting, and prediction helpers
 tests/
-  test_pipeline.py       45 tests
+  test_pipeline.py       45 pipeline tests
+  test_random_forest.py  8 Random Forest tests
+  test_compare_cv.py     5 CV comparison tests
   fixtures/              91 real trial records for offline tests
 data/                    created by the pipeline (not committed, except manifest.json)
 ```
