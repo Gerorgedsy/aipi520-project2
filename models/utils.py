@@ -48,12 +48,17 @@ def select_cv_splitter(y: pd.Series, n_splits: int, random_state: int = config.S
     )
 
 
-def predict_success_proba(model, df: pd.DataFrame) -> np.ndarray:
-    """Return 1D array of predicted success probabilities in [0, 1]."""
-    missing = [col for col in FEATURES if col not in df.columns]
+def predict_success_proba(model, df: pd.DataFrame, columns: list[str] | None = None) -> np.ndarray:
+    """Return 1D array of predicted success probabilities in [0, 1].
+
+    `columns` defaults to the tabular FEATURES; models that also read text pass
+    their own input columns (e.g. FEATURES + TEXT_FEATURES).
+    """
+    columns = FEATURES if columns is None else columns
+    missing = [col for col in columns if col not in df.columns]
     if missing:
         raise ValueError(f"Missing required feature columns: {missing}")
-    probs = np.asarray(model.predict_proba(df[FEATURES])[:, 1], dtype=float)
+    probs = np.asarray(model.predict_proba(df[columns])[:, 1], dtype=float)
     if not np.all(np.isfinite(probs)):
         raise ValueError("Predicted probabilities contain NaN or infinite values.")
     return np.clip(probs, 0.0, 1.0)

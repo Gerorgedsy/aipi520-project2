@@ -238,6 +238,12 @@ evaluate(val[TARGET], p_val, name="my model / val")
 - `models/random_forest.py` tunes a Random Forest classifier via chronological
   `GridSearchCV` on `train` and scores `val` (`--eval-test` runs `test` once at
   the end): `python -m models.random_forest`.
+- `models/text_model.py` is a logistic regression on TF-IDF of the protocol
+  text (`TEXT_FEATURES`, one vectorizer per field) plus the tabular features;
+  `C` is tuned with chronological CV on `train`:
+  `python -m models.text_model`. `--ablation` compares tabular-only,
+  text-only and combined inputs on the same folds; the run also prints the
+  terms that push predictions most toward completion and toward stopping.
 - `models/compare_cv.py` compares all registered models on identical
   chronological CV folds (`train` by default, or `train + val` with
   `--include-val`): `python -m models.compare_cv`.
@@ -264,12 +270,14 @@ src/
 models/
   example_baseline.py    template; add one file or folder per teammate
   random_forest.py       GridSearchCV-tuned Random Forest model
+  text_model.py          TF-IDF text + tabular logistic regression
   compare_cv.py          shared chronological CV comparison across models
   utils.py               shared validation, CV splitting, and prediction helpers
 tests/
   test_pipeline.py       45 pipeline tests
   test_random_forest.py  8 Random Forest tests
   test_compare_cv.py     5 CV comparison tests
+  test_text_model.py     10 text model tests
   fixtures/              91 real trial records for offline tests
 data/                    created by the pipeline (not committed, except manifest.json)
 ```

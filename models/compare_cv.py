@@ -18,6 +18,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
 from models.random_forest import build_pipeline as build_rf_pipeline
+from models.text_model import INPUT_COLUMNS, TunedTextModel
 from models.utils import (predict_success_proba, select_cv_splitter,
                           sort_chronologically, validate_feature_columns)
 from src import config
@@ -58,6 +59,7 @@ def get_model_factories(
     selected: list[str] | None = None,
     n_estimators: int = 200,
     n_jobs: int = -1,
+    text_min_df: int = 5,
 ) -> dict[str, Callable[[], Pipeline]]:
     """Build the registry of unfitted model factories for CV comparison.
 
@@ -69,6 +71,9 @@ def get_model_factories(
             n_estimators=n_estimators,
             n_jobs=n_jobs,
         ),
+        # Re-tunes C inside each outer training fold (nested CV), so no
+        # hyperparameter here was chosen on data that overlaps a validation fold.
+        "text_logistic": lambda: TunedTextModel(mode="combined", min_df=text_min_df),
     }
     if selected is None:
         return registry
@@ -128,10 +133,11 @@ def compare_models_cv(
 
             estimator = factory()
             t0 = time.perf_counter()
-            estimator.fit(train_fold[FEATURES], train_fold[TARGET].astype(int))
+            # Tabular pipelines drop the extra text columns (remainder="drop").
+            estimator.fit(train_fold[INPUT_COLUMNS], train_fold[TARGET].astype(int))
             fit_seconds = time.perf_counter() - t0
 
-            p_val = predict_success_proba(estimator, val_fold)
+            p_val = predict_success_proba(estimator, val_fold, columns=INPUT_COLUMNS)
             metrics = evaluate(val_fold[TARGET], p_val, name=f"{model_name} / fold {fold_idx}", verbose=False)
             fold_rows.append({
                 "model": model_name,
@@ -214,6 +220,7 @@ def main() -> None:
     ap.add_argument("--n-splits", type=int, default=5, help="Number of chronological CV splits.")
     ap.add_argument("--include-val", action="store_true", help="Combine train and val for final CV comparison.")
     ap.add_argument("--n-estimators", type=int, default=200, help="Number of trees for Random Forest.")
+    ap.add_argument("--text-min-df", type=int, default=5, help="Minimum document frequency for text terms.")
     ap.add_argument("--report-path", type=str, default=None, help="Optional JSON path to save comparison results.")
     args = ap.parse_args()
 
@@ -221,6 +228,7 @@ def main() -> None:
         selected=args.models,
         n_estimators=args.n_estimators,
         n_jobs=-1,
+        text_min_df=args.text_min_df,
     )
     run_comparison(
         models=factories,

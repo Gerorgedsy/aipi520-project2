@@ -27,12 +27,14 @@ def fixture_splits(tmp_path_factory):
 
 
 def test_default_registry_contains_logistic_and_rf():
-    factories = compare_cv.get_model_factories(n_estimators=10, n_jobs=1)
-    assert list(factories) == ["logistic_regression", "random_forest"]
+    factories = compare_cv.get_model_factories(n_estimators=10, n_jobs=1, text_min_df=1)
+    assert list(factories) == ["logistic_regression", "random_forest", "text_logistic"]
     for factory in factories.values():
         pipe = factory()
-        assert isinstance(pipe, Pipeline)
-        assert not hasattr(pipe.named_steps["clf"], "classes_")
+        if isinstance(pipe, Pipeline):
+            assert not hasattr(pipe.named_steps["clf"], "classes_")
+        else:  # TunedTextModel builds its pipeline at fit time
+            assert not hasattr(pipe, "best_estimator_")
 
     with pytest.raises(ValueError, match="Unknown model"):
         compare_cv.get_model_factories(selected=["nonexistent_model"])
@@ -40,18 +42,19 @@ def test_default_registry_contains_logistic_and_rf():
 
 def test_compare_models_cv_uses_identical_folds_and_valid_metrics(fixture_splits):
     train, _, _ = fixture_splits
-    factories = compare_cv.get_model_factories(n_estimators=15, n_jobs=1)
+    factories = compare_cv.get_model_factories(n_estimators=15, n_jobs=1, text_min_df=1)
     summary_df, fold_df = compare_cv.compare_models_cv(train, models=factories, n_splits=2)
 
-    assert len(summary_df) == 2
+    assert len(summary_df) == 3
     assert summary_df["roc_auc_mean"].is_monotonic_decreasing
-    assert set(fold_df["model"]) == {"logistic_regression", "random_forest"}
+    assert set(fold_df["model"]) == {"logistic_regression", "random_forest", "text_logistic"}
 
     lr_folds = fold_df[fold_df["model"] == "logistic_regression"].reset_index(drop=True)
-    rf_folds = fold_df[fold_df["model"] == "random_forest"].reset_index(drop=True)
-    assert lr_folds["n_train"].tolist() == rf_folds["n_train"].tolist()
-    assert lr_folds["n_val"].tolist() == rf_folds["n_val"].tolist()
-    assert np.allclose(lr_folds["positive_rate"], rf_folds["positive_rate"])
+    for other in ("random_forest", "text_logistic"):
+        o = fold_df[fold_df["model"] == other].reset_index(drop=True)
+        assert lr_folds["n_train"].tolist() == o["n_train"].tolist()
+        assert lr_folds["n_val"].tolist() == o["n_val"].tolist()
+        assert np.allclose(lr_folds["positive_rate"], o["positive_rate"])
 
     assert ((fold_df["roc_auc"] >= 0.0) & (fold_df["roc_auc"] <= 1.0)).all()
     assert (fold_df["brier"] >= 0.0).all()
@@ -60,7 +63,7 @@ def test_compare_models_cv_uses_identical_folds_and_valid_metrics(fixture_splits
 
 def test_compare_models_cv_is_order_invariant_and_reproducible(fixture_splits):
     train, _, _ = fixture_splits
-    factories = compare_cv.get_model_factories(n_estimators=15, n_jobs=1)
+    factories = compare_cv.get_model_factories(n_estimators=15, n_jobs=1, text_min_df=1)
 
     s1, f1 = compare_cv.compare_models_cv(train, models=factories, n_splits=2)
     shuffled = train.sample(frac=1.0, random_state=7).reset_index(drop=True)
@@ -103,6 +106,8 @@ def test_compare_cv_cli_smoke(fixture_splits, monkeypatch, tmp_path):
             "2",
             "--n-estimators",
             "10",
+            "--text-min-df",
+            "1",
             "--report-path",
             str(report_file),
         ],
@@ -111,4 +116,4 @@ def test_compare_cv_cli_smoke(fixture_splits, monkeypatch, tmp_path):
     assert report_file.exists()
     data = json.loads(report_file.read_text(encoding="utf-8"))
     assert data["scope"] == "train"
-    assert len(data["summary"]) == 2
+    assert len(data["summary"]) == 3
