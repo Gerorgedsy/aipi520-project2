@@ -9,12 +9,18 @@ Three variants share the same estimator and the same chronological CV folds:
     text      - TF-IDF of TEXT_FEATURES only
     combined  - both (the model this file contributes)
 
-Only protocol fields are used: TEXT_FEATURES are written before the trial runs,
-and no column in LEAKY_COLUMNS or RISKY_FEATURES enters the pipeline.
+Only protocol fields are used, and no column in LEAKY_COLUMNS or RISKY_FEATURES
+enters the pipeline. Registry records are the LATEST version, so two kinds of
+post-hoc text edits are guarded against (see TEXT_FIELDS and STATUS_TERMS_*):
+  - sponsors sometimes add the outcome to the title ("... (Terminated)");
+  - outcome measures are rewritten in a standard results format ("Percentage
+    of Participants With ...") when results are posted, which mostly happens
+    for completed trials, so that field acts as a proxy for has_results.
 
 Run from the repository root:
     python -m models.text_model                      # tune combined, score val
     python -m models.text_model --ablation           # tabular vs text vs combined
+    python -m models.text_model --field-ablation     # what each text field adds (leak check)
     python -m models.text_model --eval-test --report-path models/text_report.json
 """
 import argparse
@@ -28,7 +34,7 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.compose import ColumnTransformer
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
@@ -53,6 +59,17 @@ MAX_FEATURES = {
     "primary_outcome_measures": 5_000,
     "eligibility_criteria": 20_000,
 }
+
+# Text fields used by default. primary_outcome_measures is left out: its wording
+# is rewritten when results are posted (see module docstring), so it leaks
+# has_results. --field-ablation measures what adding it back changes.
+TEXT_FIELDS = [f for f in TEXT_FEATURES if f != "primary_outcome_measures"]
+
+# Words that state how the trial ended. Removed from every text field; the title
+# list is wider because titles are where sponsors append the final status.
+STATUS_TERMS_ALL = frozenset({"terminated", "termination", "withdrawn", "halted"})
+STATUS_TERMS_TITLE = STATUS_TERMS_ALL | {"completed", "stopped", "discontinued", "suspended",
+                                         "cancelled", "canceled"}
 
 DEFAULT_PARAM_GRID = {"clf__C": [0.03, 0.1, 0.3, 1.0, 3.0]}
 FAST_PARAM_GRID = {"clf__C": [0.1, 1.0]}
@@ -80,10 +97,17 @@ class _MissingSafeTfidf(TfidfVectorizer):
         return super().transform(_as_documents(raw_documents))
 
 
-def _make_vectorizer(column: str, min_df: int) -> TfidfVectorizer:
+def _stop_words(column: str, filter_status: bool) -> list[str]:
+    words = set(ENGLISH_STOP_WORDS)
+    if filter_status:
+        words |= STATUS_TERMS_TITLE if column == "brief_title" else STATUS_TERMS_ALL
+    return sorted(words)
+
+
+def _make_vectorizer(column: str, min_df: int, filter_status: bool = True) -> TfidfVectorizer:
     return _MissingSafeTfidf(
         lowercase=True,
-        stop_words="english",
+        stop_words=_stop_words(column, filter_status),
         ngram_range=(1, 2),
         min_df=min_df,
         max_df=0.9,
@@ -105,6 +129,8 @@ def build_pipeline(
     min_df: int = 5,
     random_state: int = config.SEED,
     memory: str | None = None,
+    text_fields: list[str] | None = None,
+    filter_status: bool = True,
 ) -> Pipeline:
     """Build an unfitted TF-IDF (+ tabular) logistic regression pipeline.
 
@@ -113,6 +139,9 @@ def build_pipeline(
     are different features). TF-IDF rows are L2-normalised and tabular numerics
     are standardised, so one C regularises both blocks on a comparable scale.
     class_weight stays None so probabilities stay anchored to the base rate.
+
+    text_fields defaults to TEXT_FIELDS; filter_status removes STATUS_TERMS_*.
+    Both exist so --field-ablation can measure the leaks they guard against.
     """
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
@@ -121,7 +150,9 @@ def build_pipeline(
     if mode in ("tabular", "combined"):
         blocks.append(("tab", make_preprocessor(scale_numeric=True), FEATURES))
     if mode in ("text", "combined"):
-        blocks += [(f"txt_{col}", _make_vectorizer(col, min_df), col) for col in TEXT_FEATURES]
+        fields = TEXT_FIELDS if text_fields is None else text_fields
+        blocks += [(f"txt_{col}", _make_vectorizer(col, min_df, filter_status), col)
+                   for col in fields]
 
     return Pipeline(
         [
@@ -336,6 +367,69 @@ def run_ablation(
     return result
 
 
+def status_term_report(df: pd.DataFrame) -> pd.DataFrame:
+    """How often each title status word occurs, and the success rate when it does."""
+    title = df["brief_title"].fillna("").astype(str).str.lower()
+    rows = []
+    for term in sorted(STATUS_TERMS_TITLE):
+        hit = title.str.contains(rf"\b{term}\b", regex=True)
+        if hit.any():
+            rows.append({"term": term, "n_titles": int(hit.sum()),
+                         "share_of_rows": float(hit.mean()),
+                         "success_rate": float(df.loc[hit, TARGET].mean())})
+    return pd.DataFrame(rows, columns=["term", "n_titles", "share_of_rows", "success_rate"])
+
+
+def run_field_ablation(
+    splits: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame] | None = None,
+    C: float = 0.1,
+    min_df: int = 5,
+    report_path: Path | str | None = None,
+    verbose: bool = True,
+) -> dict:
+    """Leak check: what each text field and the status-word filter change on val.
+
+    Every variant is the combined model at a FIXED C (default 0.1, the value the
+    tuned run chose), fitted on train and scored on val. Fixing C keeps the run
+    short and isolates the effect of the inputs; it is a diagnostic, not a
+    model-selection step.
+    """
+    train, val, _ = load_splits() if splits is None else splits
+    validate_text_columns(train)
+    outcomes = "primary_outcome_measures"
+    variants = [("tabular only", dict(mode="tabular")),
+                ("default", dict()),
+                ("default, no status-word filter", dict(filter_status=False)),
+                (f"default + {outcomes}", dict(text_fields=TEXT_FIELDS + [outcomes]))]
+    variants += [(f"default - {f}", dict(text_fields=[x for x in TEXT_FIELDS if x != f]))
+                 for f in TEXT_FIELDS]
+
+    rows = []
+    for name, kw in variants:
+        pipe = build_pipeline(C=C, min_df=min_df, **kw)
+        pipe.fit(train[INPUT_COLUMNS], train[TARGET].astype(int))
+        m = evaluate(val[TARGET], predict_success_proba(pipe, val, columns=INPUT_COLUMNS),
+                     name=name, verbose=False)
+        rows.append({"variant": name, **{f"val_{k}": m[k] for k in
+                                         ("roc_auc", "brier", "brier_baseline", "log_loss")}})
+        if verbose:
+            print(f"[field-ablation] {name}: val ROC-AUC {m['roc_auc']:.4f}", flush=True)
+    table = pd.DataFrame(rows)
+    ref = float(table.loc[table["variant"] == "default", "val_roc_auc"].iloc[0])
+    table["delta_vs_default"] = table["val_roc_auc"] - ref
+    status = status_term_report(pd.concat([train, val], ignore_index=True))
+
+    if verbose:
+        print(f"\n[field-ablation] combined model, C={C}; scores on val")
+        print(table.to_string(index=False))
+        print("\n[status words in titles] train + val")
+        print(status.to_string(index=False) if len(status) else "(none found)")
+    result = {"C": C, "field_ablation": table.to_dict(orient="records"),
+              "status_terms_in_titles": status.to_dict(orient="records")}
+    _save(result, report_path, verbose)
+    return result
+
+
 def _save(result: dict, report_path, verbose: bool) -> None:
     if report_path is None:
         return
@@ -350,6 +444,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", choices=MODES, default="combined")
     ap.add_argument("--ablation", action="store_true", help="Compare tabular / text / combined on val.")
+    ap.add_argument("--field-ablation", action="store_true",
+                    help="Leak check: effect of each text field and of the status-word filter.")
+    ap.add_argument("--C", type=float, default=0.1, help="Fixed C for --field-ablation.")
     ap.add_argument("--cv-splits", type=int, default=3, help="Chronological CV splits inside train.")
     ap.add_argument("--min-df", type=int, default=5, help="Minimum document frequency for a term.")
     ap.add_argument("--refit", choices=("roc_auc", "neg_brier", "neg_log_loss"), default="roc_auc",
@@ -361,7 +458,9 @@ def main() -> None:
 
     common = dict(param_grid=build_param_grid(fast=args.fast), n_splits=args.cv_splits,
                   min_df=args.min_df, refit=args.refit, report_path=args.report_path)
-    if args.ablation:
+    if args.field_ablation:
+        run_field_ablation(C=args.C, min_df=args.min_df, report_path=args.report_path)
+    elif args.ablation:
         run_ablation(**common)
     else:
         run_experiment(mode=args.mode, eval_test=args.eval_test, **common)
