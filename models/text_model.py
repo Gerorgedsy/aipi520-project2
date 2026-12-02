@@ -58,14 +58,31 @@ DEFAULT_PARAM_GRID = {"clf__C": [0.03, 0.1, 0.3, 1.0, 3.0]}
 FAST_PARAM_GRID = {"clf__C": [0.1, 1.0]}
 
 
-def _preprocess_text(doc) -> str:
-    """Lower-case a text cell; missing values become an empty string."""
-    return doc.lower() if isinstance(doc, str) else ""
+def _as_documents(raw) -> list[str]:
+    """Missing cells (NaN/None) become empty strings; everything else is a string."""
+    return [doc if isinstance(doc, str) else "" for doc in raw]
+
+
+class _MissingSafeTfidf(TfidfVectorizer):
+    """TfidfVectorizer that accepts missing text cells.
+
+    TfidfVectorizer rejects np.nan before any custom preprocessor runs, and
+    missing text loads from CSV as np.nan, so the cleaning has to happen here.
+    """
+
+    def fit(self, raw_documents, y=None):
+        return super().fit(_as_documents(raw_documents), y)
+
+    def fit_transform(self, raw_documents, y=None):
+        return super().fit_transform(_as_documents(raw_documents), y)
+
+    def transform(self, raw_documents):
+        return super().transform(_as_documents(raw_documents))
 
 
 def _make_vectorizer(column: str, min_df: int) -> TfidfVectorizer:
-    return TfidfVectorizer(
-        preprocessor=_preprocess_text,
+    return _MissingSafeTfidf(
+        lowercase=True,
         stop_words="english",
         ngram_range=(1, 2),
         min_df=min_df,

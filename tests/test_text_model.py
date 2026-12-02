@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from models import text_model as tm
@@ -51,11 +52,21 @@ def test_each_mode_reads_only_its_block(fixture_splits, mode):
 
 
 def test_missing_text_becomes_empty_string(fixture_splits):
+    """Real CSVs load missing text as the np.nan singleton in object columns."""
     train, val, _ = fixture_splits
-    pipe = tm.build_pipeline(min_df=1).fit(train[tm.INPUT_COLUMNS], train[TARGET])
-    holes = val.copy()
-    holes[TEXT_FEATURES] = np.nan
-    p = tm.predict_success_proba(pipe, holes, columns=tm.INPUT_COLUMNS)
+
+    def with_holes(df, every):
+        out = df.copy()
+        for col in TEXT_FEATURES:
+            vals = out[col].astype(object).tolist()
+            out[col] = pd.Series([np.nan if i % every == 0 else v for i, v in enumerate(vals)],
+                                 index=out.index, dtype=object)
+        return out
+
+    train_h, val_h = with_holes(train, 3), with_holes(val, 2)
+    assert train_h[TEXT_FEATURES[0]].iloc[0] is np.nan
+    pipe = tm.build_pipeline(min_df=1).fit(train_h[tm.INPUT_COLUMNS], train_h[TARGET])
+    p = tm.predict_success_proba(pipe, val_h, columns=tm.INPUT_COLUMNS)
     assert np.all(np.isfinite(p))
 
 
