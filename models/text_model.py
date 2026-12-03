@@ -39,7 +39,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
 
-from models.utils import (predict_success_proba, select_cv_splitter,
+from models.utils import (paired_bootstrap, predict_success_proba, select_cv_splitter,
                           sort_chronologically, validate_feature_columns)
 from src import config
 from src.evaluate import calibration_table, evaluate
@@ -341,28 +341,37 @@ def run_ablation(
     refit: str = "roc_auc",
     report_path: Path | str | None = None,
     verbose: bool = True,
+    n_boot: int = 2000,
 ) -> dict:
     """Tabular vs text vs combined: each tuned on train, all scored on val.
 
     The chronological CV folds are identical across variants (same rows, same
-    splitter), so differences come from the inputs, not from the folds.
+    splitter), so differences come from the inputs, not from the folds. A paired
+    bootstrap on val gives 95% CIs for the differences between variants.
     """
     train, val, _ = load_splits() if splits is None else splits
-    rows = []
+    rows, preds = [], {}
     for mode in MODES:
         search = tune_text_model(train, mode=mode, param_grid=param_grid, n_splits=n_splits,
                                  min_df=min_df, refit=refit)
         p_val = predict_success_proba(search.best_estimator_, val, columns=INPUT_COLUMNS)
+        preds[mode] = p_val
         m = evaluate(val[TARGET], p_val, name=f"{mode} / validation", verbose=False)
         rows.append({"mode": mode, "best_C": search.best_params_["clf__C"],
                      "cv_" + refit: float(search.best_score_),
                      **{f"val_{k}": m[k] for k in ("roc_auc", "pr_auc_failure", "brier",
                                                    "brier_baseline", "log_loss")}})
     table = pd.DataFrame(rows)
+    boot = paired_bootstrap(val[TARGET].to_numpy(), preds,
+                            pairs=[("text", "tabular"), ("combined", "tabular"), ("combined", "text")],
+                            n_boot=n_boot)
     if verbose:
         print("\n[ablation] same CV folds on train; scores on val")
         print(table.to_string(index=False))
-    result = {"refit_metric": refit, "ablation": table.to_dict(orient="records")}
+        print(f"\n[ablation] paired bootstrap on val ({n_boot} resamples, 95% CI)")
+        print(boot.to_string(index=False))
+    result = {"refit_metric": refit, "ablation": table.to_dict(orient="records"),
+              "bootstrap": boot.to_dict(orient="records")}
     _save(result, report_path, verbose)
     return result
 

@@ -62,3 +62,50 @@ def predict_success_proba(model, df: pd.DataFrame, columns: list[str] | None = N
     if not np.all(np.isfinite(probs)):
         raise ValueError("Predicted probabilities contain NaN or infinite values.")
     return np.clip(probs, 0.0, 1.0)
+
+
+def paired_bootstrap(
+    y: np.ndarray,
+    preds: dict[str, np.ndarray],
+    pairs: list[tuple[str, str]],
+    n_boot: int = 2000,
+    random_state: int = config.SEED,
+) -> pd.DataFrame:
+    """Paired bootstrap CIs for metric differences between models on one split.
+
+    Each resample draws the same rows for every model, so the CI reflects the
+    difference between models rather than the noise of each model separately.
+    For each (a, b) in pairs, reports a - b for ROC-AUC and Brier with a 95%
+    percentile interval and the share of resamples where a beats b.
+    """
+    from sklearn.metrics import brier_score_loss, roc_auc_score
+
+    y = np.asarray(y, dtype=int)
+    rng = np.random.default_rng(random_state)
+    n = len(y)
+    stats = {pair: {"roc_auc": [], "brier": []} for pair in pairs}
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, n)
+        yb = y[idx]
+        if yb.min() == yb.max():
+            continue
+        cache = {}
+        for name in {m for pair in pairs for m in pair}:
+            p = preds[name][idx]
+            cache[name] = (roc_auc_score(yb, p), brier_score_loss(yb, p))
+        for a, b in pairs:
+            stats[(a, b)]["roc_auc"].append(cache[a][0] - cache[b][0])
+            stats[(a, b)]["brier"].append(cache[a][1] - cache[b][1])
+
+    rows = []
+    for (a, b), s in stats.items():
+        for metric, vals in s.items():
+            vals = np.asarray(vals)
+            point = (roc_auc_score(y, preds[a]) - roc_auc_score(y, preds[b]) if metric == "roc_auc"
+                     else brier_score_loss(y, preds[a]) - brier_score_loss(y, preds[b]))
+            better = vals > 0 if metric == "roc_auc" else vals < 0
+            rows.append({"comparison": f"{a} - {b}", "metric": metric, "diff": float(point),
+                         "ci_low": float(np.percentile(vals, 2.5)),
+                         "ci_high": float(np.percentile(vals, 97.5)),
+                         "p_a_better": float(better.mean()), "n_boot": int(len(vals))})
+    return pd.DataFrame(rows)
