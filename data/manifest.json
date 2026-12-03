@@ -1,0 +1,16 @@
+{
+  "fetched_at_utc": "2026-12-02T20:51:52Z",
+  "api_version": "2.0.5",
+  "registry_data_timestamp": "2026-12-02T10:00:05",
+  "query": {
+    "pageSize": 1000,
+    "filter.overallStatus": "COMPLETED,TERMINATED,WITHDRAWN",
+    "filter.advanced": "AREA[StudyType]INTERVENTIONAL AND AREA[InterventionType](DRUG OR BIOLOGICAL) AND AREA[Phase](PHASE2 OR PHASE3)",
+    "fields": "IdentificationModule,StatusModule,SponsorCollaboratorsModule,OversightModule,ConditionsModule,DesignModule,ArmsInterventionsModule,OutcomesModule,EligibilityModule,LocationCountry,ConditionBrowseModule,InterventionBrowseModule,HasResults"
+  },
+  "total_count_reported": 80489,
+  "n_trials_saved": 80489,
+  "partial_download": false,
+  "raw_file": "data/raw/trials.jsonl.gz",
+  "raw_sha256": "70fdf76064243c62b6b657bd85de93b513ecb118397b641f4bcbf2329735ad2a"
+}
