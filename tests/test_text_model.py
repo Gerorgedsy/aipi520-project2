@@ -169,3 +169,16 @@ def test_field_ablation_and_status_report(fixture_splits):
     assert len(names) == 4 + len(tm.TEXT_FIELDS)
     default = next(r for r in res["field_ablation"] if r["variant"] == "default")
     assert default["delta_vs_default"] == 0.0
+
+
+def test_paired_bootstrap_detects_real_and_null_differences():
+    from models.utils import paired_bootstrap
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 2000)
+    good = np.clip(0.5 + 0.3 * (y - 0.5) + rng.normal(0, 0.2, 2000), 0, 1)
+    noise = rng.uniform(0, 1, 2000)
+    res = paired_bootstrap(y, {"good": good, "noise": noise, "same": good.copy()},
+                           pairs=[("good", "noise"), ("same", "good")], n_boot=300)
+    auc = res[res["metric"] == "roc_auc"].set_index("comparison")
+    assert auc.loc["good - noise", "ci_low"] > 0
+    assert auc.loc["same - good", "diff"] == 0 and auc.loc["same - good", "ci_low"] == 0
