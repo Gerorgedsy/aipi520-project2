@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from models import text_model as tm
@@ -51,11 +52,21 @@ def test_each_mode_reads_only_its_block(fixture_splits, mode):
 
 
 def test_missing_text_becomes_empty_string(fixture_splits):
+    """Real CSVs load missing text as the np.nan singleton in object columns."""
     train, val, _ = fixture_splits
-    pipe = tm.build_pipeline(min_df=1).fit(train[tm.INPUT_COLUMNS], train[TARGET])
-    holes = val.copy()
-    holes[TEXT_FEATURES] = np.nan
-    p = tm.predict_success_proba(pipe, holes, columns=tm.INPUT_COLUMNS)
+
+    def with_holes(df, every):
+        out = df.copy()
+        for col in TEXT_FEATURES:
+            vals = out[col].astype(object).tolist()
+            out[col] = pd.Series([np.nan if i % every == 0 else v for i, v in enumerate(vals)],
+                                 index=out.index, dtype=object)
+        return out
+
+    train_h, val_h = with_holes(train, 3), with_holes(val, 2)
+    assert train_h[TEXT_FEATURES[0]].iloc[0] is np.nan
+    pipe = tm.build_pipeline(min_df=1).fit(train_h[tm.INPUT_COLUMNS], train_h[TARGET])
+    p = tm.predict_success_proba(pipe, val_h, columns=tm.INPUT_COLUMNS)
     assert np.all(np.isfinite(p))
 
 
@@ -110,3 +121,51 @@ def test_ablation_and_cli_report(fixture_splits, monkeypatch, tmp_path):
     assert data["mode"] == "combined"
     assert data["test_metrics"] is not None
     assert data["top_coefficients"]
+
+
+def test_outcome_measures_excluded_by_default(fixture_splits):
+    train, _, _ = fixture_splits
+    assert "primary_outcome_measures" not in tm.TEXT_FIELDS
+    pipe = tm.build_pipeline(mode="text", min_df=1).fit(train[tm.INPUT_COLUMNS], train[TARGET])
+    blocks = set(pipe.named_steps["features"].named_transformers_)
+    assert "txt_primary_outcome_measures" not in blocks
+    assert {f"txt_{f}" for f in tm.TEXT_FIELDS} <= blocks
+
+
+def test_status_words_never_become_features(fixture_splits):
+    train, _, _ = fixture_splits
+    leaky = train.copy()
+    half = leaky.index[: len(leaky) // 2]
+    leaky.loc[half, "brief_title"] = leaky.loc[half, "brief_title"] + " (Terminated, stopped early)"
+    leaky["eligibility_criteria"] = leaky["eligibility_criteria"] + " study terminated completed therapy"
+
+    def vocab(pipe, field):
+        return pipe.named_steps["features"].named_transformers_[f"txt_{field}"].vocabulary_
+
+    guarded = tm.build_pipeline(mode="text", min_df=1).fit(leaky[tm.INPUT_COLUMNS], leaky[TARGET])
+    title_terms = {t for term in vocab(guarded, "brief_title") for t in term.split()}
+    assert not title_terms & tm.STATUS_TERMS_TITLE
+    elig_terms = {t for term in vocab(guarded, "eligibility_criteria") for t in term.split()}
+    assert "terminated" not in elig_terms
+    assert "completed" in elig_terms  # only titles drop "completed" ("completed prior therapy")
+
+    open_pipe = tm.build_pipeline(mode="text", min_df=1, filter_status=False)
+    open_pipe.fit(leaky[tm.INPUT_COLUMNS], leaky[TARGET])
+    assert "terminated" in vocab(open_pipe, "brief_title")  # the switch the leak check relies on
+
+
+def test_field_ablation_and_status_report(fixture_splits):
+    train, val, test = fixture_splits
+    marked = train.copy()
+    marked.loc[marked.index[:3], "brief_title"] = "Study X (Terminated)"
+    report = tm.status_term_report(marked)
+    row = report[report["term"] == "terminated"].iloc[0]
+    assert row["n_titles"] >= 3
+
+    res = tm.run_field_ablation(splits=(train, val, test), C=0.1, min_df=1, verbose=False)
+    names = [r["variant"] for r in res["field_ablation"]]
+    assert names[:4] == ["tabular only", "default", "default, no status-word filter",
+                         "default + primary_outcome_measures"]
+    assert len(names) == 4 + len(tm.TEXT_FIELDS)
+    default = next(r for r in res["field_ablation"] if r["variant"] == "default")
+    assert default["delta_vs_default"] == 0.0

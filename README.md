@@ -244,6 +244,10 @@ evaluate(val[TARGET], p_val, name="my model / val")
   `python -m models.text_model`. `--ablation` compares tabular-only,
   text-only and combined inputs on the same folds; the run also prints the
   terms that push predictions most toward completion and toward stopping.
+  Leak guards: `primary_outcome_measures` is not used by default (its wording
+  is rewritten into a standard results format when results are posted), and
+  status words such as "terminated" or "completed" are removed from titles.
+  `--field-ablation` measures what each text field and each guard changes.
 - `models/compare_cv.py` compares all registered models on identical
   chronological CV folds (`train` by default, or `train + val` with
   `--include-val`): `python -m models.compare_cv`.
@@ -277,7 +281,7 @@ tests/
   test_pipeline.py       45 pipeline tests
   test_random_forest.py  8 Random Forest tests
   test_compare_cv.py     5 CV comparison tests
-  test_text_model.py     10 text model tests
+  test_text_model.py     13 text model tests
   fixtures/              91 real trial records for offline tests
 data/                    created by the pipeline (not committed, except manifest.json)
 ```
