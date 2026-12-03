@@ -204,8 +204,9 @@ number of trials, and the SHA-256 of the raw file.
    is a different snapshot.
 4. Compare the three hashes printed at the end.
 
-Snapshot used for the reported results: *fill in from `data/manifest.json`
-after the team download (registry data timestamp, number of trials, SHA-256).*
+Snapshot used for the reported results: registry data timestamp
+`2026-12-02T10:00:05`, 80,489 trials, SHA-256
+`70fdf76064243c62b6b657bd85de93b513ecb118397b641f4bcbf2329735ad2a`.
 
 **To reproduce the reported results from scratch without the shared file**, run
 `python run_pipeline.py`. You will get a newer snapshot; counts may differ by a
