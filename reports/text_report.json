@@ -1,0 +1,264 @@
+{
+  "mode": "combined",
+  "refit_metric": "roc_auc",
+  "best_params": {
+    "clf__C": 0.1
+  },
+  "best_cv_score": 0.6510618694906846,
+  "validation_metrics": {
+    "name": "text model (combined) / validation",
+    "n": 7020,
+    "positive_rate": 0.8411680911680912,
+    "roc_auc": 0.6746262762802672,
+    "pr_auc_success": 0.9113870345902325,
+    "pr_auc_failure": 0.27439147613102755,
+    "brier": 0.12770449790958674,
+    "brier_baseline": 0.133604333568721,
+    "log_loss": 0.4153403042434307
+  },
+  "validation_calibration": [
+    {
+      "bin": "(0.352, 0.684]",
+      "n": 702,
+      "mean_predicted": 0.6260924215845232,
+      "observed_rate": 0.6823361823361823
+    },
+    {
+      "bin": "(0.684, 0.734]",
+      "n": 702,
+      "mean_predicted": 0.7107575259657034,
+      "observed_rate": 0.7635327635327636
+    },
+    {
+      "bin": "(0.734, 0.768]",
+      "n": 702,
+      "mean_predicted": 0.752060613852014,
+      "observed_rate": 0.7806267806267806
+    },
+    {
+      "bin": "(0.768, 0.796]",
+      "n": 702,
+      "mean_predicted": 0.7821964759856872,
+      "observed_rate": 0.8062678062678063
+    },
+    {
+      "bin": "(0.796, 0.82]",
+      "n": 702,
+      "mean_predicted": 0.8077774286799352,
+      "observed_rate": 0.8361823361823362
+    },
+    {
+      "bin": "(0.82, 0.844]",
+      "n": 702,
+      "mean_predicted": 0.8320652501333333,
+      "observed_rate": 0.8589743589743589
+    },
+    {
+      "bin": "(0.844, 0.867]",
+      "n": 702,
+      "mean_predicted": 0.8555315047488657,
+      "observed_rate": 0.8831908831908832
+    },
+    {
+      "bin": "(0.867, 0.892]",
+      "n": 702,
+      "mean_predicted": 0.8796883391972887,
+      "observed_rate": 0.9074074074074074
+    },
+    {
+      "bin": "(0.892, 0.921]",
+      "n": 702,
+      "mean_predicted": 0.9056970934234809,
+      "observed_rate": 0.9344729344729344
+    },
+    {
+      "bin": "(0.921, 0.999]",
+      "n": 702,
+      "mean_predicted": 0.9448872625135862,
+      "observed_rate": 0.9586894586894587
+    }
+  ],
+  "top_coefficients": [
+    {
+      "direction": "completes",
+      "block": "txt_brief_title",
+      "term": "japanese",
+      "coef": 0.5153150165787295
+    },
+    {
+      "direction": "completes",
+      "block": "tab",
+      "term": "bin__healthy_volunteers",
+      "coef": 0.515221017050708
+    },
+    {
+      "direction": "completes",
+      "block": "txt_intervention_names",
+      "term": "ranibizumab",
+      "coef": 0.4227584887166144
+    },
+    {
+      "direction": "completes",
+      "block": "txt_conditions",
+      "term": "allergic",
+      "coef": 0.42165695828898364
+    },
+    {
+      "direction": "completes",
+      "block": "txt_intervention_names",
+      "term": "rad001",
+      "coef": 0.3971896487735653
+    },
+    {
+      "direction": "completes",
+      "block": "txt_brief_title",
+      "term": "clinical study",
+      "coef": 0.377606450384869
+    },
+    {
+      "direction": "completes",
+      "block": "txt_conditions",
+      "term": "psoriasis",
+      "coef": 0.36945488668645754
+    },
+    {
+      "direction": "completes",
+      "block": "txt_eligibility_criteria",
+      "term": "medication",
+      "coef": 0.3415161655328223
+    },
+    {
+      "direction": "completes",
+      "block": "txt_conditions",
+      "term": "adenocarcinoma",
+      "coef": 0.3388028772996202
+    },
+    {
+      "direction": "completes",
+      "block": "txt_brief_title",
+      "term": "phase study",
+      "coef": 0.334778098880968
+    },
+    {
+      "direction": "completes",
+      "block": "txt_brief_title",
+      "term": "preventing",
+      "coef": 0.32220053278219185
+    },
+    {
+      "direction": "completes",
+      "block": "txt_intervention_names",
+      "term": "gefitinib",
+      "coef": 0.3220880633424657
+    },
+    {
+      "direction": "completes",
+      "block": "txt_brief_title",
+      "term": "daily",
+      "coef": 0.3211509706548539
+    },
+    {
+      "direction": "completes",
+      "block": "txt_brief_title",
+      "term": "combined",
+      "coef": 0.320698492909593
+    },
+    {
+      "direction": "completes",
+      "block": "txt_conditions",
+      "term": "dry",
+      "coef": 0.31998061628743646
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "tanezumab",
+      "coef": -0.7408035004626436
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "pd",
+      "coef": -0.6462597964441443
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "inhaled",
+      "coef": -0.5976244744526583
+    },
+    {
+      "direction": "stops",
+      "block": "txt_brief_title",
+      "term": "trial",
+      "coef": -0.5277863013872611
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "proellex",
+      "coef": -0.5226132656911697
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "comparator",
+      "coef": -0.49288337373704516
+    },
+    {
+      "direction": "stops",
+      "block": "txt_brief_title",
+      "term": "weight",
+      "coef": -0.4557291630688925
+    },
+    {
+      "direction": "stops",
+      "block": "txt_brief_title",
+      "term": "refractory",
+      "coef": -0.44369497967585075
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "ocrelizumab",
+      "coef": -0.4310364436994445
+    },
+    {
+      "direction": "stops",
+      "block": "txt_brief_title",
+      "term": "tanezumab",
+      "coef": -0.4138720922296501
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "drug",
+      "coef": -0.406564764507208
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "heparin",
+      "coef": -0.4022738720515342
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "tak",
+      "coef": -0.39687716267101175
+    },
+    {
+      "direction": "stops",
+      "block": "txt_eligibility_criteria",
+      "term": "initial",
+      "coef": -0.395862298957419
+    },
+    {
+      "direction": "stops",
+      "block": "txt_intervention_names",
+      "term": "therapy",
+      "coef": -0.394711304663844
+    }
+  ],
+  "test_metrics": null
+}

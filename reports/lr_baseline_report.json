@@ -1,0 +1,11 @@
+{
+  "name": "logistic regression / validation",
+  "n": 7020,
+  "positive_rate": 0.8411680911680912,
+  "roc_auc": 0.6424364850035882,
+  "pr_auc_success": 0.9003287193509666,
+  "pr_auc_failure": 0.24680845394769296,
+  "brier": 0.13011200530583994,
+  "brier_baseline": 0.133604333568721,
+  "log_loss": 0.4238627661272007
+}

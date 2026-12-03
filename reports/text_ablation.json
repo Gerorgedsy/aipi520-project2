@@ -1,0 +1,91 @@
+{
+  "refit_metric": "roc_auc",
+  "ablation": [
+    {
+      "mode": "tabular",
+      "best_C": 0.1,
+      "cv_roc_auc": 0.6346581917085915,
+      "val_roc_auc": 0.6430593515414087,
+      "val_pr_auc_failure": 0.2468544718703594,
+      "val_brier": 0.1300477162067739,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.42371802710251394
+    },
+    {
+      "mode": "text",
+      "best_C": 0.1,
+      "cv_roc_auc": 0.6391150893870108,
+      "val_roc_auc": 0.6696649871090472,
+      "val_pr_auc_failure": 0.26098245828422884,
+      "val_brier": 0.12807845793849382,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4156719806214272
+    },
+    {
+      "mode": "combined",
+      "best_C": 0.1,
+      "cv_roc_auc": 0.6510618694906846,
+      "val_roc_auc": 0.6746262762802672,
+      "val_pr_auc_failure": 0.27439147613102755,
+      "val_brier": 0.12770449790958674,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4153403042434307
+    }
+  ],
+  "bootstrap": [
+    {
+      "comparison": "text - tabular",
+      "metric": "roc_auc",
+      "diff": 0.026605635567638508,
+      "ci_low": 0.010747687020004485,
+      "ci_high": 0.04194790222141634,
+      "p_a_better": 0.9995,
+      "n_boot": 2000
+    },
+    {
+      "comparison": "text - tabular",
+      "metric": "brier",
+      "diff": -0.001969258268280094,
+      "ci_low": -0.0033412014248082643,
+      "ci_high": -0.0005268086245076759,
+      "p_a_better": 0.9965,
+      "n_boot": 2000
+    },
+    {
+      "comparison": "combined - tabular",
+      "metric": "roc_auc",
+      "diff": 0.03156692473885847,
+      "ci_low": 0.022207247670453508,
+      "ci_high": 0.04084385418824044,
+      "p_a_better": 1.0,
+      "n_boot": 2000
+    },
+    {
+      "comparison": "combined - tabular",
+      "metric": "brier",
+      "diff": -0.002343218297187172,
+      "ci_low": -0.003260818143335096,
+      "ci_high": -0.0014250400009281387,
+      "p_a_better": 1.0,
+      "n_boot": 2000
+    },
+    {
+      "comparison": "combined - text",
+      "metric": "roc_auc",
+      "diff": 0.0049612891712199625,
+      "ci_low": -0.005329528218177154,
+      "ci_high": 0.015446499481592034,
+      "p_a_better": 0.8375,
+      "n_boot": 2000
+    },
+    {
+      "comparison": "combined - text",
+      "metric": "brier",
+      "diff": -0.0003739600289070777,
+      "ci_low": -0.0018208405655643558,
+      "ci_high": 0.0009988829011874836,
+      "p_a_better": 0.702,
+      "n_boot": 2000
+    }
+  ]
+}
