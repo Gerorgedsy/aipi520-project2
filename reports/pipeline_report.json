@@ -1,0 +1,166 @@
+{
+  "raw_snapshot": {
+    "registry_data_timestamp": "2026-12-02T10:00:05",
+    "fetched_at_utc": "2026-12-03T00:27:00Z",
+    "n_trials_saved": 80489,
+    "raw_sha256": "70fdf76064243c62b6b657bd85de93b513ecb118397b641f4bcbf2329735ad2a",
+    "partial_download": false
+  },
+  "config": {
+    "statuses": [
+      "COMPLETED",
+      "TERMINATED",
+      "WITHDRAWN"
+    ],
+    "advanced_filter": "AREA[StudyType]INTERVENTIONAL AND AREA[InterventionType](DRUG OR BIOLOGICAL) AND AREA[Phase](PHASE2 OR PHASE3)",
+    "cohort_start_min": "2000-01-01",
+    "cohort_start_max": "2019-12-31",
+    "train_end": "2013-12-31",
+    "val_end": "2015-12-31",
+    "seed": 520
+  },
+  "label_policy": {
+    "completed": 1,
+    "positive_early": 1,
+    "efficacy_futility": 0,
+    "safety": 0,
+    "enrollment": 0,
+    "unknown": 0,
+    "covid": "excluded",
+    "business_funding": "excluded",
+    "logistics": "excluded"
+  },
+  "stop_category_counts_all_fetched": {
+    "completed": 63459,
+    "enrollment": 5053,
+    "business_funding": 3890,
+    "unknown": 3696,
+    "efficacy_futility": 1618,
+    "logistics": 1371,
+    "safety": 851,
+    "covid": 440,
+    "positive_early": 111
+  },
+  "cohort_filter_steps": {
+    "fetched": 80489,
+    "after_dropping_missing_start_date": 79545,
+    "after_start_date_window": 62845,
+    "after_dropping_ambiguous_labels": 59549
+  },
+  "stop_category_counts_in_cohort": {
+    "completed": 50751,
+    "enrollment": 3834,
+    "unknown": 3060,
+    "efficacy_futility": 1184,
+    "safety": 626,
+    "positive_early": 94
+  },
+  "splits": {
+    "train": {
+      "n": 39820,
+      "positive_rate": 0.8599,
+      "start_min": "2000-01-01",
+      "start_max": "2013-12-31"
+    },
+    "val": {
+      "n": 7020,
+      "positive_rate": 0.8412,
+      "start_min": "2014-01-01",
+      "start_max": "2015-12-31"
+    },
+    "test": {
+      "n": 12709,
+      "positive_rate": 0.8418,
+      "start_min": "2016-01-01",
+      "start_max": "2019-12-31"
+    }
+  },
+  "features": {
+    "numeric": [
+      "start_year",
+      "phase_num",
+      "n_arms",
+      "n_interventions",
+      "n_collaborators",
+      "n_primary_outcomes",
+      "n_secondary_outcomes",
+      "min_age_years",
+      "max_age_years",
+      "criteria_n_chars",
+      "n_inclusion_criteria",
+      "n_exclusion_criteria",
+      "n_conditions",
+      "sponsor_n_prior_trials"
+    ],
+    "binary": [
+      "is_combined_phase",
+      "is_randomized",
+      "is_blinded",
+      "has_placebo_arm",
+      "has_active_comparator",
+      "has_dmc",
+      "healthy_volunteers",
+      "has_drug",
+      "has_biological",
+      "is_industry_sponsor",
+      "min_age_missing",
+      "max_age_missing",
+      "ta_oncology",
+      "ta_cardiovascular",
+      "ta_nervous_system",
+      "ta_mental",
+      "ta_infection",
+      "ta_respiratory",
+      "ta_digestive",
+      "ta_metabolic",
+      "ta_endocrine",
+      "ta_immune",
+      "ta_musculoskeletal",
+      "ta_urogenital",
+      "ta_skin",
+      "ta_hematologic",
+      "ta_eye"
+    ],
+    "categorical": [
+      "phases",
+      "allocation",
+      "intervention_model",
+      "primary_purpose",
+      "masking",
+      "sponsor_class",
+      "sex"
+    ],
+    "text": [
+      "brief_title",
+      "conditions",
+      "intervention_names",
+      "primary_outcome_measures",
+      "eligibility_criteria"
+    ],
+    "risky_not_in_default_set": [
+      "n_locations",
+      "n_countries",
+      "has_us_site"
+    ],
+    "leaky_do_not_use": {
+      "overall_status": "defines the label",
+      "why_stopped": "defines the label",
+      "stop_category": "defines the label",
+      "completion_date": "only known once the trial has ended",
+      "has_results": "results are posted after the trial ends",
+      "enrollment": "the registry overwrites planned enrollment with the ACTUAL count; withdrawn trials show 0 and terminated trials show small numbers",
+      "enrollment_type": "ACTUAL vs ESTIMATED reveals whether the trial has ended"
+    }
+  },
+  "output_sha256": {
+    "train": "7f78ed96e42d3c680aa742fec12146f7a8f6f1016ed2a5fe444de5426466c0d9",
+    "val": "5ac4265e356a8d151009bf614a5e798e2ff2bf1b8bb0e4f24f40c6c3ef690cbb",
+    "test": "6813d8919ba59e16ef2e5b59bee56c6c420921f9e9b61d8c0a5c1c4bd622b126"
+  },
+  "environment": {
+    "python": "3.13.15",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "scikit_learn": "1.9.1"
+  }
+}

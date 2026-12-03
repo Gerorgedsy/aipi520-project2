@@ -1,0 +1,236 @@
+{
+  "best_params": {
+    "clf__max_depth": null,
+    "clf__max_features": "sqrt",
+    "clf__min_samples_leaf": 20
+  },
+  "best_cv_roc_auc": 0.6507653685034244,
+  "cv_top_results": [
+    {
+      "param_clf__max_depth": null,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 20,
+      "mean_cv_roc_auc": 0.6507653685034244,
+      "std_cv_roc_auc": 0.012848513419543716,
+      "mean_cv_brier": 0.12766983629886366,
+      "mean_cv_log_loss": 0.4188275522577037
+    },
+    {
+      "param_clf__max_depth": 20,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 20,
+      "mean_cv_roc_auc": 0.6504926969243902,
+      "std_cv_roc_auc": 0.01305865359140477,
+      "mean_cv_brier": 0.1277006603291897,
+      "mean_cv_log_loss": 0.4189637346003476
+    },
+    {
+      "param_clf__max_depth": null,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 5,
+      "mean_cv_roc_auc": 0.6475971882705542,
+      "std_cv_roc_auc": 0.015201645193041161,
+      "mean_cv_brier": 0.1273268290607821,
+      "mean_cv_log_loss": 0.4183233255083008
+    },
+    {
+      "param_clf__max_depth": null,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 50,
+      "mean_cv_roc_auc": 0.6468462180543363,
+      "std_cv_roc_auc": 0.013108394853326013,
+      "mean_cv_brier": 0.12816134101738075,
+      "mean_cv_log_loss": 0.42047085361656017
+    },
+    {
+      "param_clf__max_depth": 20,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 50,
+      "mean_cv_roc_auc": 0.6467784191422683,
+      "std_cv_roc_auc": 0.013039208000361152,
+      "mean_cv_brier": 0.12816361801901913,
+      "mean_cv_log_loss": 0.42046934525063095
+    },
+    {
+      "param_clf__max_depth": 10,
+      "param_clf__max_features": 0.3,
+      "param_clf__min_samples_leaf": 20,
+      "mean_cv_roc_auc": 0.646363832485194,
+      "std_cv_roc_auc": 0.01674227541263036,
+      "mean_cv_brier": 0.12759727885422145,
+      "mean_cv_log_loss": 0.41913447603138637
+    },
+    {
+      "param_clf__max_depth": 10,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 5,
+      "mean_cv_roc_auc": 0.6462004885663156,
+      "std_cv_roc_auc": 0.013770295951665821,
+      "mean_cv_brier": 0.12800436356895706,
+      "mean_cv_log_loss": 0.41996251045464966
+    },
+    {
+      "param_clf__max_depth": 20,
+      "param_clf__max_features": 0.3,
+      "param_clf__min_samples_leaf": 20,
+      "mean_cv_roc_auc": 0.6459526471635711,
+      "std_cv_roc_auc": 0.017842162315224706,
+      "mean_cv_brier": 0.12749551568766773,
+      "mean_cv_log_loss": 0.41916869506024784
+    },
+    {
+      "param_clf__max_depth": 10,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 20,
+      "mean_cv_roc_auc": 0.6458455124650566,
+      "std_cv_roc_auc": 0.012632681560682453,
+      "mean_cv_brier": 0.12815760136496654,
+      "mean_cv_log_loss": 0.4205437582278166
+    },
+    {
+      "param_clf__max_depth": 20,
+      "param_clf__max_features": "sqrt",
+      "param_clf__min_samples_leaf": 5,
+      "mean_cv_roc_auc": 0.645650763933412,
+      "std_cv_roc_auc": 0.0164541281717485,
+      "mean_cv_brier": 0.12742664389880587,
+      "mean_cv_log_loss": 0.4186310081351972
+    }
+  ],
+  "validation_metrics": {
+    "name": "random forest / validation",
+    "n": 7020,
+    "positive_rate": 0.8411680911680912,
+    "roc_auc": 0.6650073093031291,
+    "pr_auc_success": 0.911288835746316,
+    "pr_auc_failure": 0.25902068450348087,
+    "brier": 0.12799421862439792,
+    "brier_baseline": 0.133604333568721,
+    "log_loss": 0.41593445221243214
+  },
+  "validation_calibration": [
+    {
+      "bin": "(0.616, 0.768]",
+      "n": 702,
+      "mean_predicted": 0.7352767038813413,
+      "observed_rate": 0.7022792022792023
+    },
+    {
+      "bin": "(0.768, 0.795]",
+      "n": 702,
+      "mean_predicted": 0.78310710582102,
+      "observed_rate": 0.7678062678062678
+    },
+    {
+      "bin": "(0.795, 0.816]",
+      "n": 702,
+      "mean_predicted": 0.8056797562908092,
+      "observed_rate": 0.7692307692307693
+    },
+    {
+      "bin": "(0.816, 0.832]",
+      "n": 702,
+      "mean_predicted": 0.8239569087470549,
+      "observed_rate": 0.8247863247863247
+    },
+    {
+      "bin": "(0.832, 0.847]",
+      "n": 702,
+      "mean_predicted": 0.8395724859029867,
+      "observed_rate": 0.8190883190883191
+    },
+    {
+      "bin": "(0.847, 0.862]",
+      "n": 702,
+      "mean_predicted": 0.8544090332866836,
+      "observed_rate": 0.8490028490028491
+    },
+    {
+      "bin": "(0.862, 0.876]",
+      "n": 702,
+      "mean_predicted": 0.8685883728794431,
+      "observed_rate": 0.8717948717948718
+    },
+    {
+      "bin": "(0.876, 0.893]",
+      "n": 702,
+      "mean_predicted": 0.8842914794156933,
+      "observed_rate": 0.9188034188034188
+    },
+    {
+      "bin": "(0.893, 0.913]",
+      "n": 702,
+      "mean_predicted": 0.9028175660645003,
+      "observed_rate": 0.9245014245014245
+    },
+    {
+      "bin": "(0.913, 0.989]",
+      "n": 702,
+      "mean_predicted": 0.9336072302267838,
+      "observed_rate": 0.9643874643874644
+    }
+  ],
+  "top_feature_importances": [
+    {
+      "feature": "num__sponsor_n_prior_trials",
+      "importance": 0.09502241853717203
+    },
+    {
+      "feature": "num__criteria_n_chars",
+      "importance": 0.09424129831007647
+    },
+    {
+      "feature": "num__start_year",
+      "importance": 0.07864740786843155
+    },
+    {
+      "feature": "num__n_inclusion_criteria",
+      "importance": 0.06465862291628884
+    },
+    {
+      "feature": "num__n_exclusion_criteria",
+      "importance": 0.06045725694844356
+    },
+    {
+      "feature": "num__n_secondary_outcomes",
+      "importance": 0.058283167802055814
+    },
+    {
+      "feature": "num__max_age_years",
+      "importance": 0.031403530512980504
+    },
+    {
+      "feature": "bin__ta_oncology",
+      "importance": 0.030221018687596652
+    },
+    {
+      "feature": "cat__sponsor_class_OTHER",
+      "importance": 0.0260277707546389
+    },
+    {
+      "feature": "num__n_arms",
+      "importance": 0.025047336019067477
+    },
+    {
+      "feature": "bin__has_dmc",
+      "importance": 0.024874159605432503
+    },
+    {
+      "feature": "num__n_interventions",
+      "importance": 0.02454998824953876
+    },
+    {
+      "feature": "num__min_age_years",
+      "importance": 0.023212106814789423
+    },
+    {
+      "feature": "num__n_collaborators",
+      "importance": 0.017925519524123322
+    },
+    {
+      "feature": "num__phase_num",
+      "importance": 0.017876047762850907
+    }
+  ],
+  "test_metrics": null
+}

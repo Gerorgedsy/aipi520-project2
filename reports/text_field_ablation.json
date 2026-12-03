@@ -1,0 +1,101 @@
+{
+  "C": 0.1,
+  "field_ablation": [
+    {
+      "variant": "tabular only",
+      "val_roc_auc": 0.6430593515414087,
+      "val_brier": 0.13004771619262426,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.42371802704657985,
+      "delta_vs_default": -0.03156692473885847
+    },
+    {
+      "variant": "default",
+      "val_roc_auc": 0.6746262762802672,
+      "val_brier": 0.1277044983147652,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4153403052236433,
+      "delta_vs_default": 0.0
+    },
+    {
+      "variant": "default, no status-word filter",
+      "val_roc_auc": 0.674409237440339,
+      "val_brier": 0.1277045381662628,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4153939276080591,
+      "delta_vs_default": -0.0002170388399281853
+    },
+    {
+      "variant": "default + primary_outcome_measures",
+      "val_roc_auc": 0.6813095233574952,
+      "val_brier": 0.12684779738002905,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4128650151538474,
+      "delta_vs_default": 0.006683247077228005
+    },
+    {
+      "variant": "default - brief_title",
+      "val_roc_auc": 0.6745482091258074,
+      "val_brier": 0.12770238558991212,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4157432949173999,
+      "delta_vs_default": -7.806715445979329e-05
+    },
+    {
+      "variant": "default - conditions",
+      "val_roc_auc": 0.6716601800556646,
+      "val_brier": 0.12786408723156703,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4161197107157801,
+      "delta_vs_default": -0.0029660962246025324
+    },
+    {
+      "variant": "default - intervention_names",
+      "val_roc_auc": 0.6706641403689964,
+      "val_brier": 0.12791185973971422,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.4163029188396729,
+      "delta_vs_default": -0.003962135911270814
+    },
+    {
+      "variant": "default - eligibility_criteria",
+      "val_roc_auc": 0.6673997486359132,
+      "val_brier": 0.12843048245333322,
+      "val_brier_baseline": 0.133604333568721,
+      "val_log_loss": 0.41770607611467264,
+      "delta_vs_default": -0.007226527644353942
+    }
+  ],
+  "status_terms_in_titles": [
+    {
+      "term": "completed",
+      "n_titles": 283,
+      "share_of_rows": 0.006041844577284372,
+      "success_rate": 0.9434628975265018
+    },
+    {
+      "term": "discontinued",
+      "n_titles": 3,
+      "share_of_rows": 6.404782237403929e-05,
+      "success_rate": 1.0
+    },
+    {
+      "term": "terminated",
+      "n_titles": 24,
+      "share_of_rows": 0.0005123825789923143,
+      "success_rate": 0.0
+    },
+    {
+      "term": "termination",
+      "n_titles": 10,
+      "share_of_rows": 0.0002134927412467976,
+      "success_rate": 0.7
+    },
+    {
+      "term": "withdrawn",
+      "n_titles": 5,
+      "share_of_rows": 0.0001067463706233988,
+      "success_rate": 0.2
+    }
+  ]
+}

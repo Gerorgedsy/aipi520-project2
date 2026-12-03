@@ -282,8 +282,9 @@ tests/
   test_pipeline.py       45 pipeline tests
   test_random_forest.py  8 Random Forest tests
   test_compare_cv.py     5 CV comparison tests
-  test_text_model.py     13 text model tests
+  test_text_model.py     14 text model tests
   fixtures/              91 real trial records for offline tests
+reports/                 saved pipeline, CV, validation, ablation, and test JSON reports
 data/                    created by the pipeline (not committed, except manifest.json)
 ```
 
